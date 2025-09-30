@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Solve Captcha - Court Data Fetcher{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-shield-alt me-2"></i>Step 6: Security Verification
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Security Check:</strong> Please solve the captcha to proceed with your case search.
+                </div>
+                
+                <div class="text-center mb-4">
+                    <div class="captcha-container">
+                        <canvas id="captchaCanvas" width="200" height="80" class="border rounded"></canvas>
+                        <button type="button" class="btn btn-outline-secondary btn-sm mt-2" onclick="generateCaptcha()">
+                            <i class="fas fa-refresh me-1"></i>Refresh
+                        </button>
+                    </div>
+                </div>
+                
+                <form id="captchaForm">
+                    <div class="mb-3">
+                        <label for="captchaInput" class="form-label">Enter the text shown above</label>
+                        <input type="text" class="form-control text-center" id="captchaInput" 
+                               placeholder="Enter captcha text" required>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check me-2"></i>Verify & Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{{ url_for('main.enter_case_details') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Case Details
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let captchaText = '';
+
+function generateCaptcha() {
+    const canvas = document.getElementById('captchaCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Clear canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Generate random text
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    captchaText = '';
+    for (let i = 0; i < 5; i++) {
+        captchaText += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    
+    // Draw background
+    ctx.fillStyle = '#f8f9fa';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw text with some distortion
+    ctx.font = 'bold 24px Arial';
+    ctx.fillStyle = '#333';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    
+    for (let i = 0; i < captchaText.length; i++) {
+        const x = 40 + i * 30;
+        const y = 40 + Math.sin(i) * 10;
+        const angle = (Math.random() - 0.5) * 0.5;
+        
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.fillText(captchaText[i], 0, 0);
+        ctx.restore();
+    }
+    
+    // Add some noise lines
+    for (let i = 0; i < 5; i++) {
+        ctx.strokeStyle = `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 255}, 0.3)`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(Math.random() * canvas.width, Math.random() * canvas.height);
+        ctx.lineTo(Math.random() * canvas.width, Math.random() * canvas.height);
+        ctx.stroke();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    generateCaptcha();
+});
+
+document.getElementById('captchaForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const userInput = document.getElementById('captchaInput').value.toUpperCase();
+    
+    if (userInput === captchaText) {
+        // Captcha solved, proceed to search
+        window.location.href = '/search_results';
+    } else {
+        alert('Invalid captcha. Please try again.');
+        generateCaptcha();
+        document.getElementById('captchaInput').value = '';
+    }
+});
+</script>
+{% endblock %}

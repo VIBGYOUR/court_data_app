@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Select Case Type - ECourts Scraper{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-card">
+        <div class="card-header">
+            <h2 class="card-title">Select Case Type</h2>
+            <p class="card-description">Choose the type of case you want to search for.</p>
+        </div>
+        
+        <div class="card-body">
+            <div class="form-group">
+                <select class="form-select" id="caseTypeSelect" onchange="handleCaseTypeSelection()">
+                    <option value="">Select a case type...</option>
+                    {% for case_type in case_types %}
+                    <option value="{{ case_type }}">{{ case_type }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-actions">
+                <button class="btn btn-primary" id="nextBtn" onclick="proceedToNext()" disabled>
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="back-link">
+        <a href="{{ url_for('main.select_court', state=state, district=district) }}" class="back-button">
+            <i class="fas fa-arrow-left"></i> Back to Court Selection
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function handleCaseTypeSelection() {
+    const select = document.getElementById('caseTypeSelect');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    if (select.value) {
+        nextBtn.disabled = false;
+        nextBtn.classList.add('btn-enabled');
+    } else {
+        nextBtn.disabled = true;
+        nextBtn.classList.remove('btn-enabled');
+    }
+}
+
+function proceedToNext() {
+    const select = document.getElementById('caseTypeSelect');
+    const selectedCaseType = select.value;
+    
+    if (selectedCaseType) {
+        // Store the selected case type and redirect to case details
+        const state = '{{ state }}';
+        const district = '{{ district }}';
+        const court = '{{ court }}';
+        
+        sessionStorage.setItem('selectedCaseType', selectedCaseType);
+        window.location.href = `/enter_case_details?state=${encodeURIComponent(state)}&district=${encodeURIComponent(district)}&court=${encodeURIComponent(court)}&caseType=${encodeURIComponent(selectedCaseType)}`;
+    }
+}
+
+// Add visual feedback for form interactions
+document.addEventListener('DOMContentLoaded', function() {
+    const select = document.getElementById('caseTypeSelect');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    // Add hover effects
+    select.addEventListener('mouseenter', function() {
+        this.style.borderColor = '#007bff';
+    });
+    
+    select.addEventListener('mouseleave', function() {
+        if (!this.value) {
+            this.style.borderColor = '#e9ecef';
+        }
+    });
+    
+    // Button hover effects
+    nextBtn.addEventListener('mouseenter', function() {
+        if (!this.disabled) {
+            this.style.transform = 'translateY(-1px)';
+        }
+    });
+    
+    nextBtn.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+    });
+});
+</script>
+{% endblock %}

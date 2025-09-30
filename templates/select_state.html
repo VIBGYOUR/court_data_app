@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Select State - ECourts Scraper{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-card">
+        <div class="card-header">
+            <h2 class="card-title">Select State</h2>
+            <p class="card-description">Choose the state where your case was filed.</p>
+        </div>
+        
+        <div class="card-body">
+            <div class="form-group">
+                <select class="form-select" id="stateSelect" onchange="handleStateSelection()">
+                    <option value="">Select a state...</option>
+                    {% for state in states %}
+                    <option value="{{ state }}">{{ state }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-actions">
+                <button class="btn btn-primary" id="nextBtn" onclick="proceedToNext()" disabled>
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function handleStateSelection() {
+    const select = document.getElementById('stateSelect');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    if (select.value) {
+        nextBtn.disabled = false;
+        nextBtn.classList.add('btn-enabled');
+    } else {
+        nextBtn.disabled = true;
+        nextBtn.classList.remove('btn-enabled');
+    }
+}
+
+function proceedToNext() {
+    const select = document.getElementById('stateSelect');
+    const selectedState = select.value;
+    
+    if (selectedState) {
+        window.location.href = `/select_district/${encodeURIComponent(selectedState)}`;
+    }
+}
+
+// Add visual feedback for form interactions
+document.addEventListener('DOMContentLoaded', function() {
+    const select = document.getElementById('stateSelect');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    // Add hover effects
+    select.addEventListener('mouseenter', function() {
+        this.style.borderColor = '#007bff';
+    });
+    
+    select.addEventListener('mouseleave', function() {
+        if (!this.value) {
+            this.style.borderColor = '#e9ecef';
+        }
+    });
+    
+    // Button hover effects
+    nextBtn.addEventListener('mouseenter', function() {
+        if (!this.disabled) {
+            this.style.transform = 'translateY(-1px)';
+        }
+    });
+    
+    nextBtn.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+    });
+});
+</script>
+{% endblock %}

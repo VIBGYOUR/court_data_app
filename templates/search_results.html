@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - Court Data Fetcher{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-search me-2"></i>Search Results
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6>Search Criteria:</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Case Number:</strong> <span id="searchCaseNumber">-</span></li>
+                            <li><strong>Case Year:</strong> <span id="searchCaseYear">-</span></li>
+                            <li><strong>Case Type:</strong> <span id="searchCaseType">-</span></li>
+                            <li><strong>Court:</strong> <span id="searchCourt">-</span></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-end">
+                            <button class="btn btn-outline-primary" onclick="performNewSearch()">
+                                <i class="fas fa-search me-2"></i>New Search
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="loadingSpinner" class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Searching...</span>
+                    </div>
+                    <p class="mt-2">Searching for case details...</p>
+                </div>
+                
+                <div id="searchResults" style="display: none;">
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Case Found!</strong> Your search returned the following results.
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Case Information</h6>
+                                    <p><strong>Case Number:</strong> 12345/2023</p>
+                                    <p><strong>Case Title:</strong> ABC Corporation vs XYZ Ltd</p>
+                                    <p><strong>Status:</strong> <span class="badge bg-warning">Pending</span></p>
+                                    <p><strong>Filing Date:</strong> 15-01-2023</p>
+                                    <p><strong>Next Hearing:</strong> 15-01-2024</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Parties</h6>
+                                    <p><strong>Petitioners:</strong></p>
+                                    <ul>
+                                        <li>ABC Corporation</li>
+                                        <li>John Doe</li>
+                                    </ul>
+                                    <p><strong>Respondents:</strong></p>
+                                    <ul>
+                                        <li>XYZ Ltd</li>
+                                        <li>Jane Smith</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <a href="/case_details/1" class="btn btn-primary btn-lg">
+                            <i class="fas fa-eye me-2"></i>View Full Case Details
+                        </a>
+                    </div>
+                </div>
+                
+                <div id="noResults" style="display: none;">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>No Results Found</strong> No case matching your criteria was found.
+                    </div>
+                    <div class="text-center">
+                        <button class="btn btn-primary" onclick="performNewSearch()">
+                            <i class="fas fa-search me-2"></i>Try New Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Load search criteria from session
+    const caseNumber = sessionStorage.getItem('caseNumber');
+    const caseYear = sessionStorage.getItem('caseYear');
+    const caseType = sessionStorage.getItem('selectedCaseType');
+    const state = sessionStorage.getItem('selectedState');
+    const district = sessionStorage.getItem('selectedDistrict');
+    
+    document.getElementById('searchCaseNumber').textContent = caseNumber || '-';
+    document.getElementById('searchCaseYear').textContent = caseYear || '-';
+    document.getElementById('searchCaseType').textContent = caseType || '-';
+    document.getElementById('searchCourt').textContent = `${district}, ${state}` || '-';
+    
+    // Simulate search process
+    setTimeout(() => {
+        document.getElementById('loadingSpinner').style.display = 'none';
+        
+        // Simulate finding results (in real app, this would be based on actual search)
+        const hasResults = Math.random() > 0.3; // 70% chance of finding results
+        
+        if (hasResults) {
+            document.getElementById('searchResults').style.display = 'block';
+        } else {
+            document.getElementById('noResults').style.display = 'block';
+        }
+    }, 3000);
+});
+
+function performNewSearch() {
+    // Clear session data
+    sessionStorage.clear();
+    window.location.href = '/select_state';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Enter Case Details - Court Data Fetcher{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-file-alt me-2"></i>Step 5: Enter Case Details
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form id="caseDetailsForm">
+                    <div class="mb-3">
+                        <label for="caseNumber" class="form-label">Case Number</label>
+                        <input type="text" class="form-control" id="caseNumber" 
+                               placeholder="e.g., 12345" required>
+                        <div class="form-text">Enter the case number without any prefixes or suffixes.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="caseYear" class="form-label">Case Year</label>
+                        <select class="form-select" id="caseYear" required>
+                            <option value="">Select Year</option>
+                            {% for year in range(2024, 1990, -1) %}
+                            <option value="{{ year }}">{{ year }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="caseType" class="form-label">Case Type</label>
+                        <input type="text" class="form-control" id="caseType" 
+                               value="" readonly>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="courtLocation" class="form-label">Court Location</label>
+                        <input type="text" class="form-control" id="courtLocation" 
+                               value="" readonly>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>Search Case
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{{ url_for('main.select_case_type') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Case Type
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Load session data
+    const caseType = sessionStorage.getItem('selectedCaseType');
+    const state = sessionStorage.getItem('selectedState');
+    const district = sessionStorage.getItem('selectedDistrict');
+    
+    document.getElementById('caseType').value = caseType || '';
+    document.getElementById('courtLocation').value = `${district}, ${state}`;
+});
+
+document.getElementById('caseDetailsForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const caseNumber = document.getElementById('caseNumber').value;
+    const caseYear = document.getElementById('caseYear').value;
+    const caseType = document.getElementById('caseType').value;
+    
+    if (!caseNumber || !caseYear) {
+        alert('Please fill in all required fields');
+        return;
+    }
+    
+    // Store case details
+    sessionStorage.setItem('caseNumber', caseNumber);
+    sessionStorage.setItem('caseYear', caseYear);
+    
+    // Redirect to captcha page
+    window.location.href = '/solve_captcha';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Select Court - ECourts Scraper{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-card">
+        <div class="card-header">
+            <h2 class="card-title">Select Court</h2>
+            <p class="card-description">Choose the court complex where your case was filed in {{ district }}, {{ state }}.</p>
+        </div>
+        
+        <div class="card-body">
+            <div class="form-group">
+                <select class="form-select" id="courtSelect" onchange="handleCourtSelection()">
+                    <option value="">Select a court complex...</option>
+                    {% for court in courts %}
+                    <option value="{{ court.id }}">{{ court.name }} ({{ court.court_type }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-actions">
+                <button class="btn btn-primary" id="nextBtn" onclick="proceedToNext()" disabled>
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="back-link">
+        <a href="{{ url_for('main.initialize_session', state=state, district=district) }}" class="back-button">
+            <i class="fas fa-arrow-left"></i> Back to Session Initialization
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function handleCourtSelection() {
+    const select = document.getElementById('courtSelect');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    if (select.value) {
+        nextBtn.disabled = false;
+        nextBtn.classList.add('btn-enabled');
+    } else {
+        nextBtn.disabled = true;
+        nextBtn.classList.remove('btn-enabled');
+    }
+}
+
+function proceedToNext() {
+    const select = document.getElementById('courtSelect');
+    const selectedCourt = select.value;
+    
+    if (selectedCourt) {
+        // Store the selected court and redirect to case type selection
+        const state = '{{ state }}';
+        const district = '{{ district }}';
+        window.location.href = `/select_case_type?state=${encodeURIComponent(state)}&district=${encodeURIComponent(district)}&court=${encodeURIComponent(selectedCourt)}`;
+    }
+}
+
+// Add visual feedback for form interactions
+document.addEventListener('DOMContentLoaded', function() {
+    const select = document.getElementById('courtSelect');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    // Add hover effects
+    select.addEventListener('mouseenter', function() {
+        this.style.borderColor = '#007bff';
+    });
+    
+    select.addEventListener('mouseleave', function() {
+        if (!this.value) {
+            this.style.borderColor = '#e9ecef';
+        }
+    });
+    
+    // Button hover effects
+    nextBtn.addEventListener('mouseenter', function() {
+        if (!this.disabled) {
+            this.style.transform = 'translateY(-1px)';
+        }
+    });
+    
+    nextBtn.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+    });
+});
+</script>
+{% endblock %}
+

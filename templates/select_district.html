@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Select District - ECourts Scraper{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-card">
+        <div class="card-header">
+            <h2 class="card-title">Select District</h2>
+            <p class="card-description">Choose the district where your case was filed in {{ state }}.</p>
+        </div>
+        
+        <div class="card-body">
+            <div class="form-group">
+                <select class="form-select" id="districtSelect" onchange="handleDistrictSelection()">
+                    <option value="">Select a district...</option>
+                    {% for district in districts %}
+                    <option value="{{ district }}">{{ district }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-actions">
+                <button class="btn btn-primary" id="nextBtn" onclick="proceedToNext()" disabled>
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="back-link">
+        <a href="{{ url_for('main.select_state') }}" class="back-button">
+            <i class="fas fa-arrow-left"></i> Back to State Selection
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function handleDistrictSelection() {
+    const select = document.getElementById('districtSelect');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    if (select.value) {
+        nextBtn.disabled = false;
+        nextBtn.classList.add('btn-enabled');
+    } else {
+        nextBtn.disabled = true;
+        nextBtn.classList.remove('btn-enabled');
+    }
+}
+
+function proceedToNext() {
+    const select = document.getElementById('districtSelect');
+    const selectedDistrict = select.value;
+    
+    if (selectedDistrict) {
+        // Store the selected state and district in session or pass as parameters
+        const state = '{{ state }}';
+        window.location.href = `/initialize_session?state=${encodeURIComponent(state)}&district=${encodeURIComponent(selectedDistrict)}`;
+    }
+}
+
+// Add visual feedback for form interactions
+document.addEventListener('DOMContentLoaded', function() {
+    const select = document.getElementById('districtSelect');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    // Add hover effects
+    select.addEventListener('mouseenter', function() {
+        this.style.borderColor = '#007bff';
+    });
+    
+    select.addEventListener('mouseleave', function() {
+        if (!this.value) {
+            this.style.borderColor = '#e9ecef';
+        }
+    });
+    
+    // Button hover effects
+    nextBtn.addEventListener('mouseenter', function() {
+        if (!this.disabled) {
+            this.style.transform = 'translateY(-1px)';
+        }
+    });
+    
+    nextBtn.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+    });
+});
+</script>
+{% endblock %}

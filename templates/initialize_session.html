@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Initialize Session - ECourts Scraper{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-card">
+        <div class="card-header">
+            <h2 class="card-title">Initialize Session</h2>
+            <p class="card-description">Connecting to ECourts portal for {{ district }}, {{ state }}.</p>
+        </div>
+        
+        <div class="card-body">
+            <div class="session-info">
+                <div class="info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span><strong>State:</strong> {{ state }}</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-building"></i>
+                    <span><strong>District:</strong> {{ district }}</span>
+                </div>
+            </div>
+            
+            <div class="connection-status">
+                <div class="status-indicator">
+                    <div class="spinner" id="spinner"></div>
+                    <span id="statusText">Connecting to ECourts...</span>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                    <span class="progress-text" id="progressText">0%</span>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button class="btn btn-primary" id="continueBtn" onclick="continueToCaseType()" disabled>
+                    Continue to Case Type <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="back-link">
+        <a href="{{ url_for('main.select_district', state=state) }}" class="back-button">
+            <i class="fas fa-arrow-left"></i> Back to District Selection
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Simulate ECourts connection process
+    const steps = [
+        { text: "Connecting to ECourts...", progress: 20 },
+        { text: "Authenticating session...", progress: 40 },
+        { text: "Loading court data...", progress: 60 },
+        { text: "Preparing search environment...", progress: 80 },
+        { text: "Session ready!", progress: 100 }
+    ];
+    
+    let currentStep = 0;
+    const statusText = document.getElementById('statusText');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const continueBtn = document.getElementById('continueBtn');
+    const spinner = document.getElementById('spinner');
+    
+    function updateProgress() {
+        if (currentStep < steps.length) {
+            const step = steps[currentStep];
+            statusText.textContent = step.text;
+            progressBar.style.width = step.progress + '%';
+            progressText.textContent = step.progress + '%';
+            
+            currentStep++;
+            
+            if (step.progress === 100) {
+                spinner.style.display = 'none';
+                statusText.innerHTML = '<i class="fas fa-check-circle text-success"></i> ' + step.text;
+                continueBtn.disabled = false;
+                continueBtn.classList.add('btn-enabled');
+            } else {
+                setTimeout(updateProgress, 1000 + Math.random() * 1000);
+            }
+        }
+    }
+    
+    // Start the process
+    setTimeout(updateProgress, 500);
+});
+
+function continueToCaseType() {
+    // Store session data and redirect to court selection
+    const urlParams = new URLSearchParams(window.location.search);
+    const state = urlParams.get('state');
+    const district = urlParams.get('district');
+    
+    // In a real app, you'd send this to the server
+    sessionStorage.setItem('selectedState', state);
+    sessionStorage.setItem('selectedDistrict', district);
+    
+    window.location.href = `/select_court?state=${encodeURIComponent(state)}&district=${encodeURIComponent(district)}`;
+}
+</script>
+{% endblock %}

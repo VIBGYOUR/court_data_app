@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Home - ECourts Scraper{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-card">
+        <div class="card-header">
+            <h2 class="card-title">Welcome to ECourts Scraper</h2>
+            <p class="card-description">Search and download case details, judgments, and orders from Indian courts.</p>
+        </div>
+        
+        <div class="card-body">
+            <div class="welcome-actions">
+                <a href="{{ url_for('main.select_state') }}" class="btn btn-primary btn-large">
+                    <i class="fas fa-search"></i>
+                    Start Case Search
+                </a>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h4>Search Cases</h4>
+                    <p>Find case details by case number, type, and year across all Indian courts.</p>
+                </div>
+                
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <h4>Cause Lists</h4>
+                    <p>View daily cause lists for courts to see cases scheduled for hearing.</p>
+                </div>
+                
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <h4>Download Orders</h4>
+                    <p>Download judgments, orders, and other case documents in PDF format.</p>
+                </div>
+                
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h4>Case History</h4>
+                    <p>Track complete case history, parties involved, and case status updates.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Add any home page specific JavaScript here
+document.addEventListener('DOMContentLoaded', function() {
+    // Add fade-in animation to the content card
+    const contentCard = document.querySelector('.content-card');
+    contentCard.classList.add('fade-in');
+});
+</script>
+{% endblock %}
